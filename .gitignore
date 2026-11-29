@@ -1,0 +1,39 @@
+# Project-local virtual environment
+.venv/
+venv/
+env/
+
+# Byte-compiled / cache files
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Build & packaging artifacts
+build/
+dist/
+*.egg-info/
+src/*.egg-info/
+
+# Downloaded media output directory & local SQLite databases
+downloads/
+*.part
+*.part.*
+*.ytdlp.part*
+*.db
+*.db-wal
+*.db-shm
+
+# Local environment secrets (keep .env.example tracked)
+.env
+.env.*
+!.env.example
+
+# Frontend dependencies & build artifacts
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+.angular/

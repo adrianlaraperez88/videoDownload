@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Multi-Thread Multi-Platform Video Downloader</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-header">
+      <div class="brand-block">
+        <div class="brand-kicker">CONCURRENT BYTE-RANGE ENGINE</div>
+        <h1>Multi-Thread Multi-Platform Video Downloader</h1>
+      </div>
+      <div class="header-status">
+        <span id="connection-pill" class="status-pill status-pill--live">LIVE TELEMETRY</span>
+        <span id="demo-mode-pill" class="status-pill status-pill--muted">DEMO CHECK...</span>
+      </div>
+    </header>
+
+    <section class="security-banner" aria-label="Security Guard Status">
+      <div class="security-banner__title">SECURITY GUARD ACTIVE</div>
+      <div class="security-badges">
+        <span class="sec-badge">SSRF Protection: Enforced</span>
+        <span class="sec-badge" id="sec-domain-badge">Per-Domain Rate Limit: Active</span>
+        <span class="sec-badge">Path Traversal Defense: Enforced</span>
+        <span class="sec-badge">DOM XSS Safe Rendering</span>
+      </div>
+    </section>
+
+    <section class="metrics-grid" aria-label="Engine Telemetry">
+      <div class="metric-card">
+        <div class="metric-label">Active Worker Threads</div>
+        <div class="metric-value" id="metric-active-threads">0</div>
+        <div class="metric-sub" id="metric-thread-sub">Parallel byte-range workers</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-label">Job Queue State</div>
+        <div class="metric-counts">
+          <span class="count-chip count-chip--queued">Q: <strong id="metric-queued">0</strong></span>
+          <span class="count-chip count-chip--running">R: <strong id="metric-running">0</strong></span>
+          <span class="count-chip count-chip--done">C: <strong id="metric-completed">0</strong></span>
+          <span class="count-chip count-chip--fail">F: <strong id="metric-failed">0</strong></span>
+        </div>
+        <div class="metric-sub" id="metric-total-jobs">0 total jobs tracked</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-label">Aggregate Download Speed</div>
+        <div class="metric-value metric-value--accent" id="metric-speed">0.00 MB/s</div>
+        <div class="metric-sub">Real-time multi-stream throughput</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-label">Per-Domain Semaphores</div>
+        <div class="metric-value" id="metric-domain-limit">--</div>
+        <div class="metric-sub" id="metric-domain-active">No active domain locks</div>
+      </div>
+    </section>
+
+    <section class="panel submission-panel" aria-label="Queue New Downloads">
+      <div class="panel-header">
+        <h2>Queue Download Job(s)</h2>
+        <button type="button" id="btn-demo-seed" class="btn btn-demo">
+          Launch 5-Platform Multi-Thread Demo Batch
+        </button>
+      </div>
+
+      <form id="download-form" class="download-form" novalidate>
+        <div class="form-row">
+          <div class="field-group field-group--wide">
+            <label for="urls-input">Video URL or Batch URLs (one URL per line)</label>
+            <textarea
+              id="urls-input"
+              name="urls"
+              rows="3"
+              placeholder="https://www.youtube.com/watch?v=...&#10;https://vimeo.com/...&#10;https://cdn.example.com/video.mp4"
+              required
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="form-row form-row--controls">
+          <div class="field-group">
+            <label for="title-input">Custom Title (optional, single URL)</label>
+            <input
+              id="title-input"
+              name="title"
+              type="text"
+              maxlength="180"
+              placeholder="e.g. Keynote Master 4K"
+            />
+          </div>
+
+          <div class="field-group field-group--compact">
+            <label for="threads-select">Threads / File</label>
+            <select id="threads-select" name="threads">
+              <option value="1">1 thread</option>
+              <option value="2">2 threads</option>
+              <option value="4" selected>4 threads</option>
+              <option value="8">8 threads</option>
+            </select>
+          </div>
+
+          <div class="field-group field-group--submit">
+            <button type="submit" id="btn-submit" class="btn btn-primary">
+              Queue Download
+            </button>
+          </div>
+        </div>
+
+        <div id="form-feedback" class="form-feedback" role="status" aria-live="polite"></div>
+      </form>
+    </section>
+
+    <section class="panel jobs-panel" aria-label="Download Jobs">
+      <div class="panel-header">
+        <h2>Live Multi-Thread Jobs &amp; Byte-Range Segments</h2>
+        <div class="panel-header__right">
+          <span class="panel-meta" id="jobs-summary-meta">Polling every 400ms</span>
+          <button type="button" id="btn-open-downloads-folder" class="btn btn-folder">
+            Open Downloads Folder
+          </button>
+        </div>
+      </div>
+      <div id="jobs-container" class="jobs-container">
+        <div class="empty-state" id="jobs-empty-state">
+          No download jobs queued yet. Submit a URL above or launch the 5-platform multi-thread demo batch.
+        </div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

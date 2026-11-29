@@ -1,0 +1,30 @@
+[project]
+name = "video-downloader"
+version = "0.1.0"
+description = "A multi-threaded video downloader CLI and web dashboard with SSRF and integrity protections."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+]
+dependencies = []
+
+[project.optional-dependencies]
+extractors = ["yt-dlp>=2025.07.21"]
+postgres = ["psycopg[binary]>=3.2.0"]
+
+[project.scripts]
+video-downloader = "video_downloader.cli:main"
+
+[build-system]
+requires = ["setuptools>=61.0.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["video_downloader*"]

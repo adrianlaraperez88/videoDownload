@@ -1,0 +1,24 @@
+"""Dedicated Pinterest platform adapter (pinterest.com, pin.it, pinimg.com)."""
+
+from __future__ import annotations
+
+from video_downloader.adapters.ytdlp_adapter import YtDlpAdapter
+from video_downloader.config import DownloaderConfig
+from video_downloader.models import DownloadJob, PlatformType
+
+
+class PinterestAdapter(YtDlpAdapter):
+    """Handles Pinterest video pins and pin.it short-links."""
+
+    PLATFORM = PlatformType.PINTEREST
+    DOMAINS = ("pinterest.com", "pin.it", "pinimg.com")
+
+    def get_platform_extra_args(
+        self,
+        job: DownloadJob,
+        config: DownloaderConfig,
+    ) -> list[str]:
+        return []
+
+    def format_platform_error(self, err_detail: str, returncode: int) -> str:
+        return f"[PINTEREST] yt-dlp failed (exit {returncode}): {err_detail[:250]}"

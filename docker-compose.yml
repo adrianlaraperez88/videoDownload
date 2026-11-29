@@ -1,0 +1,87 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-videodl}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-videodl_secret_2026}
+      POSTGRES_DB: ${POSTGRES_DB:-videodl}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - data_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-videodl} -d $${POSTGRES_DB:-videodl}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  valkey:
+    image: valkey/valkey:8-alpine
+    environment:
+      VALKEY_PASSWORD: ${VALKEY_PASSWORD:-valkey_secret_2026}
+      REDISCLI_AUTH: ${VALKEY_PASSWORD:-valkey_secret_2026}
+    command: ["sh", "-c", "exec valkey-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru --requirepass \"$$VALKEY_PASSWORD\""]
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - valkeydata:/data
+    networks:
+      - data_net
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-}
+      POSTGRES_HOST: ${POSTGRES_HOST:-postgres}
+      POSTGRES_PORT: ${POSTGRES_PORT:-5432}
+      POSTGRES_USER: ${POSTGRES_USER:-videodl}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-videodl_secret_2026}
+      POSTGRES_DB: ${POSTGRES_DB:-videodl}
+      POSTGRES_SSLMODE: ${POSTGRES_SSLMODE:-prefer}
+      VALKEY_URL: ${VALKEY_URL:-}
+      VALKEY_HOST: ${VALKEY_HOST:-valkey}
+      VALKEY_PORT: ${VALKEY_PORT:-6379}
+      VALKEY_DB: ${VALKEY_DB:-0}
+      VALKEY_PASSWORD: ${VALKEY_PASSWORD:-valkey_secret_2026}
+    ports:
+      - "127.0.0.1:8765:8765"
+    volumes:
+      - downloads_data:/app/downloads
+    networks:
+      - edge_net
+      - data_net
+    depends_on:
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "127.0.0.1:4200:80"
+    networks:
+      - edge_net
+    depends_on:
+      - backend
+
+networks:
+  edge_net:
+  data_net:
+    internal: true
+
+volumes:
+  pgdata:
+  valkeydata:
+  downloads_data:

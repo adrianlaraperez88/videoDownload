@@ -1,0 +1,23 @@
+services:
+  backend:
+    volumes:
+      - ./src:/app/src
+      - ./backend:/app/backend
+      - downloads_data:/app/downloads
+    command: ["python", "backend/main.py", "serve", "--host", "0.0.0.0", "--port", "8765", "--enable-demo-streams"]
+
+  frontend:
+    image: node:22-alpine
+    build: !reset null
+    working_dir: /app
+    volumes:
+      - ./frontend:/app
+      - frontend_node_modules:/app/node_modules
+    ports:
+      - "127.0.0.1:4200:4200"
+    command: sh -c "npm install && npx ng serve --host 0.0.0.0 --port 4200 --poll 2000"
+    depends_on:
+      - backend
+
+volumes:
+  frontend_node_modules:
